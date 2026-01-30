@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học Cùng Cô Phượng - Bạc Liêu</title>
+    <style>
+        :root {
+            --primary-pink: #ffafcc;
+            --soft-blue: #a2d2ff;
+            --soft-purple: #cdb4db;
+            --success-green: #2ecc71;
+            --danger-red: #e74c3c;
+            --text-dark: #5a5a5a;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; background-color: #fdf0f6; margin: 0; padding-bottom: 50px; color: var(--text-dark); }
+
+        header { background-color: #f8bbd0; padding: 15px; text-align: center; color: white; font-weight: bold; border-radius: 0 0 20px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        
+        .profile-card {
+            background: white; border-radius: 20px; padding: 25px; max-width: 800px; 
+            margin: 20px auto; display: flex; align-items: center; gap: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 2px solid var(--soft-blue);
+        }
+
+        .avatar-box { width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--primary-pink); overflow: hidden; flex-shrink: 0; background: #fdfdfd; }
+        #myAvatar { width: 100%; height: 100%; object-fit: cover; }
+
+        .container { max-width: 1100px; width: 95%; margin: auto; }
+        
+        .admin-panel { background: #fff9db; border: 2px dashed #ffec99; padding: 20px; border-radius: 15px; margin-bottom: 25px; display: none; }
+        .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        .section-box { background: white; border-radius: 15px; padding: 20px; margin-bottom: 15px; border: 1px solid #eee; }
+        .grid-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+        
+        .btn-cute { background: white; border: 1.5px solid var(--soft-blue); color: var(--soft-blue); padding: 10px 18px; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn-cute.active { background: var(--soft-blue); color: white; }
+
+        .main-display { display: none; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .content-card { background: white; border-radius: 20px; padding: 20px; border: 1px solid var(--soft-purple); min-height: 400px; }
+        
+        .item-box { background: #fff; border: 1px solid #eee; border-radius: 15px; padding: 15px; margin-top: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+
+        /* KHUNG XEM FILE TRỰC TIẾP TỐI ƯU */
+        .viewer-container { width: 100%; border-radius: 10px; border: 1px solid #ddd; margin: 10px 0; background: #000; overflow: hidden; height: 450px; position: relative; }
+        video { width: 100%; height: 100%; display: block; object-fit: contain; }
+        iframe { width: 100%; height: 100%; border: none; background: white; }
+
+        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .btn-action { padding: 6px 15px; border-radius: 8px; font-size: 13px; font-weight: bold; border: none; cursor: pointer; color: white; transition: 0.3s; }
+        .btn-download { background: var(--soft-blue); text-decoration: none; }
+        .btn-delete { background: var(--danger-red); margin-left: 5px; }
+        .btn-save { background: var(--primary-pink); padding: 12px; width: 100%; margin-top: 10px; }
+        .btn-link { background: var(--success-green); padding: 12px; width: 100%; margin-top: 10px; }
+        .btn-zoom { background: var(--soft-purple); font-size: 12px; width: 100%; margin-top: 5px; padding: 8px; }
+
+        input { width: 95%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin: 5px 0; }
+        @media (max-width: 850px) { .main-display, .admin-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>🌸 HỌC CÙNG CÔ PHƯỢNG 🌸</header>
+
+<div class="container">
+    <div class="profile-card">
+        <div class="avatar-box"><img id="myAvatar" src="https://via.placeholder.com/150"></div>
+        <div>
+            <h2 id="adminName" style="color:var(--primary-pink); margin:0; cursor:pointer;">ThS. Nguyễn Thị Mỹ Phượng</h2>
+            <p style="margin:5px 0;">🏫 <b>Công tác:</b> Trường Đại học Bạc Liêu</p>
+            <p style="margin:5px 0;">📍 <b>Địa chỉ:</b> Trung tâm Bảo Anh, Phường Bạc Liêu</p>
+            <p style="margin:5px 0;">📞 <b>SĐT:</b> 0888.138.119</p>
+            <input type="file" onchange="saveAvatar(this)" style="font-size:10px" accept="image/*">
+        </div>
+    </div>
+
+    <div class="admin-panel" id="adminPanel">
+        <strong style="color:#d4a017">⚙️ Bảng Điều Khiển Giảng Viên</strong>
+        <div class="admin-grid">
+            <div>
+                <b>1. Tải lên File (PDF/Video):</b>
+                <input type="file" id="fInput" multiple accept=".pdf,video/*">
+                <button class="btn-action btn-save" onclick="uploadF()">Lưu Bài Giảng</button>
+            </div>
+            <div>
+                <b>2. Nhúng Link Bài Tập/YouTube:</b>
+                <input type="text" id="lT" placeholder="Tên tiêu đề">
+                <input type="text" id="lU" placeholder="Dán link URL">
+                <button class="btn-action btn-link" onclick="uploadL()">Cập Nhật Liên Kết</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <b>1. Chọn Khối Lớp:</b>
+        <div class="grid-btns" id="classG"></div>
+    </div>
+    <div class="section-box" id="subBox" style="display:none">
+        <b>2. Chọn Môn Học:</b>
+        <div class="grid-btns" id="subG"></div>
+    </div>
+
+    <div class="main-display" id="mainGrid">
+        <div class="content-card">
+            <h3>📂 Bài Giảng PDF/Video</h3>
+            <div id="fileArea"></div>
+        </div>
+        <div class="content-card">
+            <h3>🔗 Link Tự Học & Video</h3>
+            <div id="linkArea"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // INDEXEDDB ĐỂ LƯU TRỮ DỮ LIỆU LỚN
+    let db;
+    const req = indexedDB.open("ProDB_Phuong_V3", 1);
+    req.onupgradeneeded = e => e.target.result.createObjectStore("store", {keyPath: "id"});
+    req.onsuccess = e => { db = e.target.result; loadAvatar(); init(); };
+
+    let curC, curS, isAdmin = false;
+    const objectURLs = []; // Quản lý giải phóng bộ nhớ
+
+    document.getElementById('adminName').onclick = () => {
+        if(prompt("Nhập mã bảo mật:") === "PHUONG2026") {
+            isAdmin = true; alert("Đã mở quyền quản lý!");
+            if(curS) document.getElementById('adminPanel').style.display = 'block';
+        }
+    };
+
+    function saveAvatar(input) {
+        if(input.files[0]) {
+            const r = new FileReader();
+            r.onload = e => {
+                db.transaction("store","readwrite").objectStore("store").put({id:"avatar", d: e.target.result});
+                document.getElementById('myAvatar').src = e.target.result;
+            };
+            r.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function loadAvatar() {
+        db.transaction("store").objectStore("store").get("avatar").onsuccess = e => {
+            if(e.target.result) document.getElementById('myAvatar').src = e.target.result.d;
+        };
+    }
+
+    function init() {
+        const cg = document.getElementById('classG');
+        for(let i=1; i<=12; i++) {
+            const b = document.createElement('button'); b.className='btn-cute'; b.innerText='Lớp '+i;
+            b.onclick = () => {
+                curC = i; curS = null;
+                document.querySelectorAll('#classG button').forEach(x=>x.classList.remove('active'));
+                b.classList.add('active');
+                document.getElementById('subBox').style.display='block';
+                document.getElementById('mainGrid').style.display='none';
+                document.getElementById('adminPanel').style.display='none';
+                renderSubs();
+            };
+            cg.appendChild(b);
+        }
+    }
+
+    function renderSubs() {
+        const sg = document.getElementById('subG'); sg.innerHTML="";
+        const list = curC <= 5 ? ["Toán", "Tiếng Việt", "Tiếng Anh"] : ["Toán", "Ngữ Văn", "Tiếng Anh", "Lý", "Hóa"];
+        list.forEach(s => {
+            const b = document.createElement('button'); b.className='btn-cute'; b.innerText=s;
+            b.onclick = () => {
+                curS = s;
+                document.querySelectorAll('#subG button').forEach(x=>x.classList.remove('active'));
+                b.classList.add('active');
+                if(isAdmin) document.getElementById('adminPanel').style.display='block';
+                loadContent();
+            };
+            sg.appendChild(b);
+        });
+    }
+
+    async function uploadF() {
+        const files = Array.from(document.getElementById('fInput').files);
+        const key = `L${curC}_${curS}`;
+        const data = await getDB(key) || {id: key, f:[], l:[]};
+        for(let file of files) {
+            // Chuyển file sang ArrayBuffer để tối ưu bộ nhớ
+            const buffer = await file.arrayBuffer();
+            data.f.push({n: file.name, d: buffer, t: file.type});
+        }
+        await putDB(data); alert("Đã lưu bài giảng!"); loadContent();
+    }
+
+    async function uploadL() {
+        const n = document.getElementById('lT').value, u = document.getElementById('lU').value;
+        const key = `L${curC}_${curS}`;
+        const data = await getDB(key) || {id: key, f:[], l:[]};
+        data.l.push({n, u});
+        await putDB(data); loadContent();
+    }
+
+    async function loadContent() {
+        const key = `L${curC}_${curS}`;
+        const data = await getDB(key) || {f:[], l:[]};
+        document.getElementById('mainGrid').style.display='grid';
+        
+        // Giải phóng URL cũ để tránh treo trình duyệt
+        objectURLs.forEach(url => URL.revokeObjectURL(url));
+        objectURLs.length = 0;
+
+        document.getElementById('fileArea').innerHTML = data.f.map((f, i) => {
+            // Tạo Blob URL để hiển thị trực tiếp
+            const blob = new Blob([f.d], {type: f.t});
+            const url = URL.createObjectURL(blob);
+            objectURLs.push(url);
+
+            let viewer = "";
+            if(f.t.includes('video')) viewer = `<video controls src="${url}"></video>`;
+            else if(f.t.includes('pdf')) viewer = `<iframe src="${url}#view=FitH"></iframe>`;
+
+            return `<div class="item-box">
+                <div class="header-actions">
+                    <b>📄 ${f.n}</b>
+                    <div>
+                        <a href="${url}" download="${f.n}" class="btn-action btn-download">Tải về</a>
+                        ${isAdmin ? `<button class="btn-action btn-delete" onclick="delItem('f',${i})">Xóa</button>` : ''}
+                    </div>
+                </div>
+                <div class="viewer-container">${viewer}</div>
+                <button class="btn-action btn-zoom" onclick="toggleZoom(this)">↔ Phóng to khung nhìn</button>
+            </div>`;
+        }).join('') || "Chưa có file.";
+
+        document.getElementById('linkArea').innerHTML = data.l.map((l, i) => {
+            const yt = l.u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&]+)/);
+            return `<div class="item-box">
+                <div class="header-actions"><b>🔗 ${l.n}</b>${isAdmin ? `<button class="btn-action btn-delete" onclick="delItem('l',${i})">Xóa</button>` : ''}</div>
+                ${yt ? `<div class="viewer-container"><iframe src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen></iframe></div>` : ""}
+                <a href="${l.u}" target="_blank" class="btn-action btn-link" style="display:block; text-align:center; text-decoration:none;">Mở Link Bài Tập</a>
+            </div>`;
+        }).join('') || "Chưa có link.";
+    }
+
+    function toggleZoom(btn) {
+        const v = btn.previousElementSibling;
+        v.style.height = v.style.height === '800px' ? '450px' : '800px';
+    }
+
+    function getDB(k) { return new Promise(r => db.transaction("store").objectStore("store").get(k).onsuccess = e => r(e.target.result)); }
+    function putDB(d) { return new Promise(r => db.transaction("store","readwrite").objectStore("store").put(d).onsuccess = () => r()); }
+    async function delItem(t, i) {
+        const key = `L${curC}_${curS}`;
+        const data = await getDB(key); data[t].splice(i, 1);
+        await putDB(data); loadContent();
+    }
+</script>
+</body>
+</html>
